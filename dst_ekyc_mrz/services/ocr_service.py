@@ -97,7 +97,7 @@ class OcrService:
             dto['genderCode'] = ""
             dto['genderValue'] = ""
         if country is not None:
-            dto['nationalityValue'] = country.name
+            dto['nationalityValue'] = country.description
             dto['nationalityId'] = country.code
             dto['issuedCountryCode'] = country.alpha3
         else:
