@@ -54,7 +54,12 @@ class OcrService:
     def perform_ocr_mrz(self, language='eng'):
         data = self.perform_tesseract_passporteye()
         ocr_mrz_service = OcrPassporteyeService("TD3")
-        return self.to_dto(ocr_mrz_service.process(self.image, data))
+        try:
+            return self.to_dto(ocr_mrz_service.process(self.image, data, -5))
+        except Exception as e:
+            return self.to_dto(ocr_mrz_service.process(self.image, data, 0))
+
+        
     
     #assumingly private fungtion below
     def to_dto(self, mrz_result):

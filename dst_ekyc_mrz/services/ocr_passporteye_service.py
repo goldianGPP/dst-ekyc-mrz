@@ -4,6 +4,8 @@ from passporteye import read_mrz
 import logging
 from main.exceptions import BusinessException
 from django.conf import settings
+from io import BytesIO
+from PIL import Image
 
 logger = logging.getLogger("dst-ekyc-mrz")
 
@@ -11,9 +13,27 @@ logger = logging.getLogger("dst-ekyc-mrz")
 class OcrPassporteyeService:
     def __init__(self, mrz_type=None):
         self.mrz_type = mrz_type
-
-    def process(self, base64_image, file_name):
+    
+    def rotate(self, base64_image, angle):
         try:
+            image_data = base64.b64decode(base64_image)
+            image = Image.open(BytesIO(image_data))
+
+            rotated_image = image.rotate(angle, expand=True)
+
+            buffered = BytesIO()
+            rotated_image.save(buffered, format="JPEG")
+
+            rotated_base64 = base64.b64encode(buffered.getvalue()).decode("utf-8")
+            return rotated_base64
+
+        except Exception as e:
+            logger.error(f"Error rotating image: {str(e)}")
+            raise BusinessException("Error rotating image", "IMG-00001")
+
+    def process(self, base64_image, file_name, angle):
+        try:
+            base64_image = self.rotate(base64_image, angle=angle)
             image_bytes = base64.b64decode(base64_image)
             temp_image_path = f"{settings.FILE_PATH}{file_name}"
 
